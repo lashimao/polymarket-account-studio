@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Account Studio · Reconciliation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f6f3;
+      color: #182e2c;
+      font: 15px system-ui;
+      margin: auto;
+      max-width: 1200px;
+      padding: 5vw 4vw;
+    }
+    header,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-top: 4px solid #10594d;
+      padding-top: 20px;
+    }
+    strong {
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -1.6px;
+      margin: 8px 0;
+    }
+    p {
+      color: #536861;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #ccd5d1;
+      background: white;
+      border-radius: 6px;
+      padding: 10px;
+      max-width: 100%;
+    }
+    button {
+      background: #15594e;
+      color: white;
+      cursor: pointer;
+    }
+    aside {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 28px 0;
+    }
+    article {
+      background: white;
+      padding: 20px 15px;
+      border: 1px solid #dae1dc;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    b {
+      display: block;
+      font: 600 29px system-ui;
+      letter-spacing: -1px;
+      margin: 6px 0;
+    }
+    small {
+      color: #536861;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      background: white;
+    }
+    th,
+    td {
+      text-align: right;
+      padding: 14px 12px;
+      border-bottom: 1px solid #dbe1dd;
+    }
+    th {
+      background: #e4ebe7;
+      font-size: 12px;
+    }
+    td:first-child,
+    th:first-child,
+    td:last-child,
+    th:last-child {
+      text-align: left;
+    }
+    section {
+      margin: 16px 0;
+      overflow: auto;
+      border-radius: 8px;
+    }
+    td small {
+      display: block;
+      font-size: 11px;
+    }
+    tr.warn {
+      background: #fff4db;
+      color: #874d14;
+    }
+    #flag {
+      font-weight: 600;
+      color: #a55016;
+    }
+    #stamp {
+      font-size: 13px;
+    }
+    .actions input {
+      flex: 1;
+      min-width: 130px;
+    }
+    @media (max-width: 740px) {
+      aside {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      b {
+        font-size: 24px;
+      }
+      article {
+        padding: 13px;
+      }
+      th,
+      td {
+        padding: 12px 8px;
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <strong>POLYMARKET / ACCOUNT STUDIO</strong>
+      <h1>Account review</h1>
+    </div>
+    <button id="open">Open snapshot</button
+    ><input type="file" accept=".json" id="file" hidden />
+  </header>
+  <p id="stamp"></p>
+  <div id="flag" role="alert"></div>
+  <aside id="metrics"></aside>
+  <div class="actions">
+    <select aria-label="Group" id="group"></select
+    ><select aria-label="Status" id="status">
+      <option value="">All statuses</option>
+      <option>REVIEW</option>
+      <option>REDEEMABLE</option>
+      <option>QUIET</option>
+      <option>ACTIVE</option></select
+    ><input
+      type="search"
+      id="search"
+      placeholder="Filter by alias"
+      aria-label="Alias"
+    /><button id="save">Export filtered CSV</button>
+  </div>
+  <section>
+    <table>
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Open value</th>
+          <th>Redeemable</th>
+          <th>Volume</th>
+          <th>Fills</th>
+          <th>Active days</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <p>
+    Totals include only known values. A dash marks incomplete data. No transfers
+    or orders.
+  </p>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const keys = [
+      "openValue",
+      "redeemableValue",
+      "volume",
+      "fills",
+      "activeDays",
+    ];
+    const cells = ["alias", "group", ...keys, "action"];
+    let report, filtered;
+    function node(tag, text) {
+      const e = document.createElement(tag);
+      e.textContent = text;
+      return e;
+    }
+    function fmt(v) {
+      return Number.isFinite(v)
+        ? v.toLocaleString("en-US", { maximumFractionDigits: 4 })
+        : "—";
+    }
+    function render() {
+      filtered = report.rows.filter(
+        (r) =>
+          (!$("group").value || $("group").value === r.group) &&
+          (!$("status").value || $("status").value === r.action) &&
+          r.alias.toLowerCase().includes($("search").value.toLowerCase()),
+      );
+      $("metrics").replaceChildren();
+      for (const [k, label] of [
+        ["openValue", "Open value"],
+        ["redeemableValue", "Redeemable"],
+        ["volume", "Trade volume"],
+        ["fills", "Fills"],
+      ]) {
+        const known = filtered.filter((r) => Number.isFinite(r[k]));
+        const card = node("article", label);
+        card.append(
+          node(
+            "b",
+            known.length ? fmt(known.reduce((s, r) => s + r[k], 0)) : "—",
+          ),
+          node(
+            "small",
+            known.length + " / " + filtered.length + " accounts covered",
+          ),
+        );
+        $("metrics").append(card);
+      }
+      $("rows").replaceChildren();
+      for (const r of filtered) {
+        const tr = node("tr", ""),
+          a = node("td", r.alias),
+          s = node("td", r.action);
+        a.append(node("small", r.group));
+        if (r.issues.length) {
+          tr.className = "warn";
+          s.append(node("small", r.issues.join(" · ")));
+        }
+        tr.append(a, ...keys.map((k) => node("td", fmt(r[k]))), s);
+        $("rows").append(tr);
+      }
+      $("save").disabled = !filtered.length;
+    }
+    function load(d) {
+      if (
+        !["fixture", "public"].includes(d.source) ||
+        !Number.isInteger(d.days) ||
+        !Number.isSafeInteger(d.asOf) ||
+        !Array.isArray(d.rows) ||
+        d.rows.length > 100 ||
+        d.rows.some(
+          (r) =>
+            !Array.isArray(r.issues) ||
+            !["alias", "group", "action"].every(
+              (k) =>
+                typeof r[k] === "string" &&
+                /^[\p{L}\p{N}][\p{L}\p{N}_. -]{0,29}$/u.test(r[k]),
+            ) ||
+            keys.some((k) => r[k] !== null && !Number.isFinite(r[k])),
+        )
+      )
+        throw Error();
+      $("stamp").textContent =
+        (d.source === "fixture" ? "SYNTHETIC DEMO" : "PUBLIC DATA") +
+        "  /  " +
+        d.days +
+        " days  /  " +
+        new Date(d.asOf * 1000).toISOString();
+      $("flag").textContent = "";
+      $("group").replaceChildren(
+        new Option("All groups", ""),
+        ...[...new Set(d.rows.map((r) => r.group))].map(
+          (n) => new Option(n, n),
+        ),
+      );
+      $("search").value = $("status").value = "";
+      report = d;
+      render();
+    }
+    for (const id of ["group", "status", "search"]) $(id).oninput = render;
+    $("open").onclick = () => $("file").click();
+    $("file").onchange = async (e) => {
+      try {
+        const f = e.target.files[0];
+        if (f.size > 2000000) throw Error();
+        load(JSON.parse(await f.text()));
+      } catch {
+        $("flag").textContent = "Invalid snapshot. Showing previous data.";
+      }
+    };
+    $("save").onclick = () => {
+      const a = node("a", ""),
+        text = [
+          cells.join(","),
+          ...filtered.map((r) => cells.map((k) => r[k] ?? "").join(",")),
+        ].join("\n");
+      a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+      a.download = "review.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    load({
+      source: "fixture",
+      asOf: 1800000000,
+      days: 30,
+      rows: [
+        {
+          alias: "Juniper",
+          group: "North",
+          action: "REDEEMABLE",
+          openValue: 60.6,
+          redeemableValue: 3.25,
+          fills: 2,
+          volume: 19.5,
+          activeDays: 2,
+          lastTrade: 1799999950,
+          issues: [],
+        },
+        {
+          alias: "Cedar",
+          group: "North",
+          action: "REVIEW",
+          openValue: null,
+          redeemableValue: 0,
+          fills: 0,
+          volume: 0,
+          activeDays: 0,
+          lastTrade: null,
+          issues: ["OPEN_TRUNCATED"],
+        },
+        {
+          alias: "Maple",
+          group: "South",
+          action: "ACTIVE",
+          openValue: 12.3,
+          redeemableValue: 0,
+          fills: 1,
+          volume: 16,
+          activeDays: 1,
+          lastTrade: 1799999810,
+          issues: [],
+        },
+        {
+          alias: "Oak",
+          group: "South",
+          action: "QUIET",
+          openValue: 0,
+          redeemableValue: 0,
+          fills: 0,
+          volume: 0,
+          activeDays: 0,
+          lastTrade: null,
+          issues: [],
+        },
+      ],
+      groups: [
+        {
+          group: "North",
+          metrics: {
+            openValue: {
+              knownSum: 60.6,
+              covered: 1,
+              total: 2,
+            },
+            redeemableValue: {
+              knownSum: 3.25,
+              covered: 2,
+              total: 2,
+            },
+            volume: {
+              knownSum: 19.5,
+              covered: 2,
+              total: 2,
+            },
+            fills: {
+              knownSum: 2,
+              covered: 2,
+              total: 2,
+            },
+            activeDays: {
+              knownSum: 2,
+              covered: 2,
+              total: 2,
+            },
+          },
+        },
+        {
+          group: "South",
+          metrics: {
+            openValue: {
+              knownSum: 12.3,
+              covered: 2,
+              total: 2,
+            },
+            redeemableValue: {
+              knownSum: 0,
+              covered: 2,
+              total: 2,
+            },
+            volume: {
+              knownSum: 16,
+              covered: 2,
+              total: 2,
+            },
+            fills: {
+              knownSum: 1,
+              covered: 2,
+              total: 2,
+            },
+            activeDays: {
+              knownSum: 1,
+              covered: 2,
+              total: 2,
+            },
+          },
+        },
+      ],
+      totals: {
+        openValue: {
+          knownSum: 72.9,
+          covered: 3,
+          total: 4,
+        },
+        redeemableValue: {
+          knownSum: 3.25,
+          covered: 4,
+          total: 4,
+        },
+        volume: {
+          knownSum: 35.5,
+          covered: 4,
+          total: 4,
+        },
+        fills: {
+          knownSum: 3,
+          covered: 4,
+          total: 4,
+        },
+        activeDays: {
+          knownSum: 3,
+          covered: 4,
+          total: 4,
+        },
+      },
+    });
+  </script>
+</html>

@@ -1,0 +1,46 @@
+{
+  "asOf": 1800000000,
+  "days": 30,
+  "accounts": [
+    {
+      "alias": "Juniper",
+      "group": "North",
+      "OPEN": {
+        "complete": true,
+        "rows": [{ "current_value": 42.5 }, { "current_value": 18.1 }]
+      },
+      "REDEEMABLE": { "complete": true, "rows": [{ "current_value": 3.25 }] },
+      "TRADE": {
+        "complete": true,
+        "rows": [
+          { "timestamp": 1799913100, "usdc_size": 15 },
+          { "timestamp": 1799999950, "usdc_size": 4.5 }
+        ]
+      }
+    },
+    {
+      "alias": "Cedar",
+      "group": "North",
+      "OPEN": { "complete": false, "rows": [] },
+      "REDEEMABLE": { "complete": true, "rows": [] },
+      "TRADE": { "complete": true, "rows": [] }
+    },
+    {
+      "alias": "Maple",
+      "group": "South",
+      "OPEN": { "complete": true, "rows": [{ "current_value": 12.3 }] },
+      "REDEEMABLE": { "complete": true, "rows": [] },
+      "TRADE": {
+        "complete": true,
+        "rows": [{ "timestamp": 1799999810, "usdc_size": 16 }]
+      }
+    },
+    {
+      "alias": "Oak",
+      "group": "South",
+      "OPEN": { "complete": true, "rows": [] },
+      "REDEEMABLE": { "complete": true, "rows": [] },
+      "TRADE": { "complete": true, "rows": [] }
+    }
+  ]
+}

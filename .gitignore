@@ -1,0 +1,14 @@
+*
+!*/
+!.gitignore
+!.github/workflows/test.yml
+!LICENSE
+!README.md
+!package.json
+!src/*.mjs
+!src/*.html
+!test/*.test.mjs
+!examples/demo.json
+!examples/report.json
+node_modules/
+.env*

@@ -1,0 +1,146 @@
+{
+  "source": "fixture",
+  "asOf": 1800000000,
+  "days": 30,
+  "rows": [
+    {
+      "alias": "Juniper",
+      "group": "North",
+      "action": "REDEEMABLE",
+      "openValue": 60.6,
+      "redeemableValue": 3.25,
+      "fills": 2,
+      "volume": 19.5,
+      "activeDays": 2,
+      "lastTrade": 1799999950,
+      "issues": []
+    },
+    {
+      "alias": "Cedar",
+      "group": "North",
+      "action": "REVIEW",
+      "openValue": null,
+      "redeemableValue": 0,
+      "fills": 0,
+      "volume": 0,
+      "activeDays": 0,
+      "lastTrade": null,
+      "issues": [
+        "OPEN_TRUNCATED"
+      ]
+    },
+    {
+      "alias": "Maple",
+      "group": "South",
+      "action": "ACTIVE",
+      "openValue": 12.3,
+      "redeemableValue": 0,
+      "fills": 1,
+      "volume": 16,
+      "activeDays": 1,
+      "lastTrade": 1799999810,
+      "issues": []
+    },
+    {
+      "alias": "Oak",
+      "group": "South",
+      "action": "QUIET",
+      "openValue": 0,
+      "redeemableValue": 0,
+      "fills": 0,
+      "volume": 0,
+      "activeDays": 0,
+      "lastTrade": null,
+      "issues": []
+    }
+  ],
+  "groups": [
+    {
+      "group": "North",
+      "metrics": {
+        "openValue": {
+          "knownSum": 60.6,
+          "covered": 1,
+          "total": 2
+        },
+        "redeemableValue": {
+          "knownSum": 3.25,
+          "covered": 2,
+          "total": 2
+        },
+        "volume": {
+          "knownSum": 19.5,
+          "covered": 2,
+          "total": 2
+        },
+        "fills": {
+          "knownSum": 2,
+          "covered": 2,
+          "total": 2
+        },
+        "activeDays": {
+          "knownSum": 2,
+          "covered": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "group": "South",
+      "metrics": {
+        "openValue": {
+          "knownSum": 12.3,
+          "covered": 2,
+          "total": 2
+        },
+        "redeemableValue": {
+          "knownSum": 0,
+          "covered": 2,
+          "total": 2
+        },
+        "volume": {
+          "knownSum": 16,
+          "covered": 2,
+          "total": 2
+        },
+        "fills": {
+          "knownSum": 1,
+          "covered": 2,
+          "total": 2
+        },
+        "activeDays": {
+          "knownSum": 1,
+          "covered": 2,
+          "total": 2
+        }
+      }
+    }
+  ],
+  "totals": {
+    "openValue": {
+      "knownSum": 72.9,
+      "covered": 3,
+      "total": 4
+    },
+    "redeemableValue": {
+      "knownSum": 3.25,
+      "covered": 4,
+      "total": 4
+    },
+    "volume": {
+      "knownSum": 35.5,
+      "covered": 4,
+      "total": 4
+    },
+    "fills": {
+      "knownSum": 3,
+      "covered": 4,
+      "total": 4
+    },
+    "activeDays": {
+      "knownSum": 3,
+      "covered": 4,
+      "total": 4
+    }
+  }
+}
